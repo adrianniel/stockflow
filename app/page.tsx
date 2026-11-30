@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Credit } from "@/components/ui/credit";
 import { Logo } from "@/components/ui/logo";
 import { getCurrentUser } from "@/lib/supabase/auth.server";
+import { BatchLedger } from "@/components/landing/batch-ledger";
 import { WorkflowStepper } from "@/components/landing/workflow-stepper";
 import { LandingNavigation } from "@/components/landing/landing-navigation";
 import { UpdateAnnouncement } from "@/components/updates/update-announcement";
@@ -28,56 +29,56 @@ const workflows = [
     title: "Set up your shop and team",
     description:
       "A shop owner signs in and manages their workspace. Owners can invite up to two assistants for everyday shop operations.",
-    detail: "Separate shop workspaces · Owner and assistant roles",
+    detail: ["Separate shop workspaces", "Owner and assistant roles"],
   },
   {
     number: "02",
     title: "Organize your products",
     description:
       "Create categories and product records with names, brands, and descriptions. Product identity stays separate from changing purchase prices.",
-    detail: "Products · Categories · Searchable catalogue",
+    detail: ["Products", "Categories", "Searchable catalogue"],
   },
   {
     number: "03",
     title: "Receive stock by batch",
     description:
       "Record each arrival with its own reference, date, quantity, capital cost, and selling price. New supplier costs never overwrite older batches.",
-    detail: "Batch history · Markup settings · Current stock value",
+    detail: ["Batch history", "Markup settings", "Current stock value"],
   },
   {
     number: "04",
     title: "Record sales with accurate costs",
     description:
       "Build a sale from available products, use FIFO or select a specific batch, adjust the selling price, and record a paid, partial, or credit sale.",
-    detail: "FIFO stock deduction · Batch selection · Discounts",
+    detail: ["FIFO stock deduction", "Batch selection", "Discounts"],
   },
   {
     number: "05",
     title: "Track customers and collections",
     description:
       "Attach credit and partial sales to customers, then record later payments with their actual collection date and time.",
-    detail: "Customer balances · Payment history · Collection dates",
+    detail: ["Customer balances", "Payment history", "Collection dates"],
   },
   {
     number: "06",
     title: "Record shop expenses",
     description:
       "Add operating expenses for today or a past date. Edit or soft-delete a mistake; active expenses reduce that day’s net profit.",
-    detail: "Daily expenses · Optional notes · Net profit",
+    detail: ["Daily expenses", "Optional notes", "Net profit"],
   },
   {
     number: "07",
     title: "Correct and protect your records",
     description:
       "Owners can amend or void a wrongly recorded sale with a reason. Stock is restored to the original batches and history stays auditable.",
-    detail: "Sale amendments · Sale voids · Stock adjustments",
+    detail: ["Sale amendments", "Sale voids", "Stock adjustments"],
   },
   {
     number: "08",
     title: "Review performance and export reports",
     description:
       "Check dashboard summaries, daily details, date-range sales and net profit, best sellers, and collections. Export daily, weekly, or monthly PDFs.",
-    detail: "Daily, weekly, monthly · Net profit · PDF export",
+    detail: ["Daily, weekly, monthly", "Net profit", "PDF export"],
   },
 ];
 
@@ -114,6 +115,28 @@ const capabilities = [
   },
 ];
 
+const aboutPoints = [
+  {
+    title: "Keep each stock arrival clear",
+    text: "Products describe what an item is. Batches record what each arrival cost, when it came in, and how many units are still available.",
+  },
+  {
+    title: "Record what really happened",
+    text: "Sales keep their actual prices and the batches they used. Payments, corrections, and expenses stay part of a business history you can follow.",
+  },
+  {
+    title: "Understand shop performance",
+    text: "Dashboards and reports bring together sales, stock, customer balances, collections, expenses, and net profit for the dates that matter.",
+  },
+];
+
+const registrationChecklist = [
+  "Your shop’s name and where it is",
+  "What you sell, and roughly how many products",
+  "How many people will use the system",
+  "How you track stock and credit today",
+];
+
 export default async function Home({
   searchParams,
 }: {
@@ -131,7 +154,10 @@ export default async function Home({
   const notice = blocked ? NOTICES[blocked] : undefined;
   const blockedRole =
     blocked === "account" || blocked === "shop" ? blocked : undefined;
-  const registrationHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("StockFlow shop registration")}`;
+  const registrationBody = registrationChecklist
+    .map((item) => `${item}:\n`)
+    .join("\n");
+  const registrationHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("StockFlow shop registration")}&body=${encodeURIComponent(registrationBody)}`;
 
   return (
     <main className="bg-[#f6f8fc] text-slate-950">
@@ -223,90 +249,96 @@ export default async function Home({
         </section>
       </div>
 
-      <section id="features" className="scroll-mt-24 bg-[#f4ecdf] px-4 py-14 sm:px-7 sm:py-20 lg:px-10">
+      <section id="features" aria-labelledby="features-title" className="scroll-mt-24 bg-[#eef1f4] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
         <div className="mx-auto max-w-7xl">
-          <h2 className="mb-7 max-w-4xl text-[2rem] font-semibold leading-[1.08] tracking-[-0.04em] text-[#07152e] sm:mb-9 sm:text-5xl lg:text-6xl">
-            A complete shop workflow,
-            <span className="block font-medium text-blue-700">in one place.</span>
-          </h2>
-
-          <WorkflowStepper steps={workflows} />
-
-          <div className="mt-12 rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_16px_55px_rgba(15,23,42,0.06)] sm:mt-14 sm:rounded-[2rem] sm:p-8 lg:p-10">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">What StockFlow helps you manage</p>
-              <h3 className="mt-2 text-[clamp(1.3rem,4vw,2.15rem)] font-semibold leading-tight tracking-[-0.035em] text-slate-950 sm:mt-3">The tools behind the workflow</h3>
-            </div>
-            <div className="mt-5 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:mt-8 sm:gap-4">
-              {capabilities.map((item, index) => (
-                <article key={item.title} className="flex min-h-full flex-col rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-blue-50/70 p-3.5 transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_12px_30px_rgba(37,99,235,0.08)] sm:rounded-3xl sm:p-5 lg:p-6">
-                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-blue-100 text-[0.65rem] font-bold text-blue-800 sm:h-8 sm:w-8 sm:rounded-xl sm:text-xs">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <h4 className="mt-3 text-[0.8rem] font-semibold leading-5 tracking-tight text-slate-950 sm:mt-4 sm:text-base sm:leading-6">{item.title}</h4>
-                  <p className="mt-1.5 text-xs leading-5 text-slate-600 sm:mt-2 sm:text-sm sm:leading-6">{item.description}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-[#f4ecdf] px-4 pb-16 sm:px-7 sm:pb-20 lg:px-10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 rounded-[2rem] border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-sky-50 p-6 sm:p-9 md:flex-row md:items-center md:justify-between lg:p-12">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">For shop owners</p>
-            <h2 className="mt-3 text-[clamp(1.45rem,4.5vw,2.35rem)] font-semibold leading-tight tracking-[-0.035em] text-slate-950">Want to bring your shop onto StockFlow?</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
-              Tell me a little about your business and what you need from an
-              inventory system. Get in touch to discuss registering your shop.
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end lg:gap-16">
+            <h2 id="features-title" className="font-display max-w-3xl text-[2.25rem] font-semibold leading-[1.02] tracking-[-0.015em] text-[#07152e] sm:text-6xl lg:text-[4.25rem]">
+              A complete shop workflow, in one place.
+            </h2>
+            <p className="max-w-[60ch] text-base leading-7 text-slate-600">
+              From setting up your shop to exporting the month’s report, each
+              step feeds the next. Pick a step to see what it records.
             </p>
           </div>
-          <a href={registrationHref} className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-2xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800">
-            Email to register
-          </a>
-        </div>
-      </section>
 
-      <section id="about" className="scroll-mt-24 border-y border-slate-200 bg-white px-4 py-16 sm:px-7 sm:py-20 lg:px-10">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeading
-            eyebrow="About StockFlow"
-            title="A clearer way to run shop inventory and understand profit."
-            description="StockFlow is an inventory and profit management system for small businesses. It was designed around the real work of shops that need to track changing purchase costs, stock movement, sales, and daily operating expenses without losing the history behind their numbers."
-          />
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            <AboutCard icon="stock" title="Keep each stock arrival clear" text="Products describe what an item is. Batches record what each arrival cost, when it came in, and how many units are still available." />
-            <AboutCard icon="record" title="Record what really happened" text="Sales preserve actual prices and the batches they used. Payments, corrections, and expenses remain part of an understandable business history." />
-            <AboutCard icon="performance" title="Understand shop performance" text="Dashboards and reports bring together sales, stock, customer balances, collections, expenses, and net profit for the dates that matter." />
+          <div className="mt-10 sm:mt-12">
+            <WorkflowStepper steps={workflows} />
+          </div>
+
+          <div className="mt-20 sm:mt-28">
+            <div className="max-w-2xl">
+              <h3 className="font-display text-[1.85rem] font-semibold leading-[1.08] tracking-[-0.015em] text-[#07152e] sm:text-[2.6rem]">
+                New stock never overwrites old prices.
+              </h3>
+              <p className="mt-4 max-w-[60ch] text-base leading-7 text-slate-600">
+                Every delivery is kept as its own batch. When you sell, StockFlow
+                knows which batch the items came from and what they cost, so the
+                profit is the real one.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+              <BatchLedger />
+
+              <dl className="grid content-start gap-x-10 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                {capabilities.map((item) => (
+                  <div key={item.title} className="border-t border-[#cfd6df] py-5">
+                    <dt className="font-semibold leading-6 text-[#07152e]">{item.title}</dt>
+                    <dd className="mt-1.5 text-sm leading-6 text-slate-600">{item.description}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="relative isolate scroll-mt-24 overflow-hidden px-4 py-16 sm:px-7 sm:py-20 lg:px-10">
-        <Image
-          src="/about.jpg"
-          alt=""
-          fill
-          sizes="100vw"
-          className="-z-10 object-cover object-center"
-        />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[#07152e]/78" />
-        <div className="relative mx-auto grid max-w-7xl overflow-hidden rounded-[2rem] border border-white/15 bg-slate-950/45 shadow-[0_20px_70px_rgba(0,0,0,0.22)] backdrop-blur-xl md:grid-cols-[0.85fr_1.15fr]">
-          <div className="relative min-h-[320px] bg-slate-200 sm:min-h-[420px] md:min-h-full">
+      <section id="about" aria-labelledby="about-title" className="scroll-mt-24 bg-white px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+          <div>
+            <h2 id="about-title" className="font-display text-[2rem] font-semibold leading-[1.05] tracking-[-0.015em] text-[#07152e] sm:text-5xl">
+              A clearer way to run shop inventory and understand profit.
+            </h2>
+            <p className="mt-5 max-w-[60ch] text-base leading-7 text-slate-600">
+              StockFlow is an inventory and profit system for small businesses.
+              It was designed around the real work of shops that deal with
+              changing supplier costs, stock movement, sales on credit, and
+              daily expenses, without losing the history behind their numbers.
+            </p>
+          </div>
+
+          <div className="divide-y divide-[#e4e9ef] border-y border-[#e4e9ef]">
+            {aboutPoints.map((point) => (
+              <div key={point.title} className="grid gap-2 py-6 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:gap-8">
+                <h3 className="font-semibold leading-6 text-[#07152e]">{point.title}</h3>
+                <p className="max-w-[60ch] text-[0.95rem] leading-7 text-slate-600">{point.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="creator-title" className="bg-[#07152e] px-4 py-16 text-white sm:px-7 sm:py-24 lg:px-10">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-lg bg-slate-800 md:max-w-none">
             <Image
               src="/creator_Niel%20Adrian.jpg"
               alt="Niel Adrian Garig, creator of StockFlow"
               fill
-              sizes="(max-width: 768px) 100vw, 40vw"
+              sizes="(max-width: 768px) 384px, 40vw"
               className="object-cover object-[center_35%]"
             />
           </div>
-          <div className="flex flex-col justify-center p-6 text-white sm:p-9 lg:p-12">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-200">Meet the creator</p>
-            <h2 className="mt-3 text-[clamp(1.8rem,5vw,2.75rem)] font-semibold leading-tight tracking-[-0.04em] text-white">Niel Adrian Garig</h2>
-            <p className="mt-2 text-sm font-medium text-blue-100/75">Computer Science student · BISU Bilar Campus</p>
-            <div className="mt-6 space-y-4 text-sm leading-7 text-slate-200 sm:text-base">
+
+          <div>
+            <p className="text-sm text-slate-400">The person behind StockFlow</p>
+            <h2 id="creator-title" className="font-display mt-2 text-[2.25rem] font-semibold leading-[1.05] tracking-[-0.015em] sm:text-5xl">
+              Niel Adrian Garig
+            </h2>
+            <p className="mt-2 text-[0.95rem] text-slate-300">
+              Computer Science student, BISU Bilar Campus
+            </p>
+            <div className="mt-8 max-w-[62ch] space-y-4 text-base leading-7 text-slate-300">
               <p>
                 I’m taking a Bachelor of Science in Computer Science at Bohol
                 Island State University, Bilar Campus. I enjoy building useful
@@ -324,99 +356,61 @@ export default async function Home({
                 bringing your shop onto StockFlow, I’d be glad to talk.
               </p>
             </div>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="mt-7 inline-flex min-h-12 w-fit items-center justify-center rounded-2xl border border-white/25 bg-white/[0.08] px-5 py-3 text-sm font-semibold text-white transition hover:border-blue-200/50 hover:bg-white/[0.14]">
-              Contact me: {CONTACT_EMAIL}
-            </a>
           </div>
         </div>
       </section>
 
-      <section id="contact" className="scroll-mt-24 bg-[#07152e] px-4 py-12 text-white sm:px-7 sm:py-14 lg:px-10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-300">Contact and shop registration</p>
-            <h2 className="mt-2 text-[clamp(1.4rem,4vw,2.1rem)] font-semibold leading-tight tracking-[-0.035em]">Let’s talk about what your shop needs.</h2>
-            <a className="mt-2 inline-block break-all text-sm text-blue-200 underline decoration-blue-200/40 underline-offset-4 hover:text-white" href={`mailto:${CONTACT_EMAIL}`}>
+      <section id="contact" aria-labelledby="contact-title" className="scroll-mt-24 bg-[#eef1f4] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-20">
+          <div className="min-w-0">
+            <h2 id="contact-title" className="font-display text-[2rem] font-semibold leading-[1.05] tracking-[-0.015em] text-[#07152e] sm:text-5xl">
+              Bring your shop onto StockFlow.
+            </h2>
+            <p className="mt-5 max-w-[56ch] text-base leading-7 text-slate-600">
+              Registration is done by email for now. Tell me about your shop
+              and what you need from an inventory system, and I’ll reply with
+              the next steps.
+            </p>
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="font-display mt-8 inline-block break-all text-[1.35rem] font-semibold tracking-[-0.01em] text-[#07152e] underline decoration-[#9fb1c7] decoration-2 underline-offset-[6px] transition-colors hover:decoration-blue-600 sm:text-3xl lg:text-[2.1rem]"
+            >
               {CONTACT_EMAIL}
             </a>
+            <div className="mt-8">
+              <a
+                href={registrationHref}
+                className="inline-flex min-h-12 items-center justify-center rounded-lg bg-[#07152e] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#13274a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              >
+                Email to register your shop
+              </a>
+            </div>
           </div>
-          <a href={registrationHref} className="inline-flex min-h-12 w-fit shrink-0 items-center justify-center rounded-2xl bg-blue-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-blue-300">
-            Ask about registering
-          </a>
+
+          <div className="self-end rounded-xl border border-[#d5dbe3] bg-white p-6 sm:p-8">
+            <h3 className="font-semibold text-[#07152e]">What to include in your email</h3>
+            <ul className="mt-4 space-y-3 text-[0.95rem] leading-6 text-slate-600">
+              {registrationChecklist.map((item) => (
+                <li key={item} className="flex gap-3">
+                  <span aria-hidden="true" className="mt-[0.6rem] h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 border-t border-[#e4e9ef] pt-4 text-sm leading-6 text-slate-500">
+              The register button opens your email app with these questions
+              already filled in.
+            </p>
+          </div>
         </div>
       </section>
 
-      <footer className="flex flex-col gap-2 bg-[#07152e] px-4 pb-5 text-center text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-7 sm:text-left lg:px-10">
+      <footer className="flex flex-col gap-2 bg-[#07152e] px-4 py-5 text-center text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-7 sm:text-left lg:px-10">
         <p>StockFlow · Inventory and sales management</p>
         <Credit />
       </footer>
 
       <UpdateAnnouncement audience="landing" />
     </main>
-  );
-}
-
-function SectionHeading({
-  eyebrow,
-  title,
-  description,
-}: {
-  eyebrow: string;
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className="max-w-3xl">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">{eyebrow}</p>
-      <h2 className="mt-3 text-[clamp(1.8rem,5vw,3.25rem)] font-semibold leading-[1.1] tracking-[-0.04em] text-slate-950">{title}</h2>
-      <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">{description}</p>
-    </div>
-  );
-}
-
-function AboutCard({
-  icon,
-  title,
-  text,
-}: {
-  icon: "stock" | "record" | "performance";
-  title: string;
-  text: string;
-}) {
-  return (
-    <article className="rounded-3xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
-      <span className="mb-4 grid h-11 w-11 place-items-center rounded-2xl border border-blue-100 bg-blue-50 text-blue-700">
-        <AboutIcon name={icon} />
-      </span>
-      <h3 className="text-base font-semibold tracking-tight text-slate-950">{title}</h3>
-      <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
-    </article>
-  );
-}
-
-function AboutIcon({ name }: { name: "stock" | "record" | "performance" }) {
-  if (name === "stock") {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
-        <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
-        <path d="M12 12v9m8-13.5-8 4.5-8-4.5M8 5.3l8 4.6" />
-      </svg>
-    );
-  }
-
-  if (name === "record") {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
-        <path d="M8 4h8a2 2 0 0 1 2 2v14H6V6a2 2 0 0 1 2-2Z" />
-        <path d="M9 4.5V3h6v1.5M9 11h6m-6 4h3m3 1 1.5 1.5L20 14" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
-      <path d="M4 20V11m5 9V5m5 15v-7m5 7V8m-17 12h20" />
-      <path d="m3 8 5-4 5 3 7-5" />
-    </svg>
   );
 }

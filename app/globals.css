@@ -10,6 +10,13 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-archivo), var(--font-geist-sans), Arial, sans-serif;
+}
+
+/* Landing-page section headings: Archivo, slightly condensed like a parts label. */
+.font-display {
+  font-stretch: 88%;
+  font-variation-settings: "wdth" 88;
 }
 
 html {
