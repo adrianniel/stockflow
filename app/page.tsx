@@ -12,6 +12,7 @@ import { UpdateAnnouncement } from "@/components/updates/update-announcement";
 import { LoginForm } from "./login/login-form";
 
 const CONTACT_EMAIL = "adrianniel.garig@gmail.com";
+const PORTFOLIO_URL = "https://nieladrian.vercel.app/";
 
 export const metadata = {
   title: { absolute: "StockFlow — Inventory and sales management" },
@@ -318,27 +319,27 @@ export default async function Home({
         </div>
       </section>
 
-      <section aria-labelledby="creator-title" className="bg-[#07152e] px-4 py-16 text-white sm:px-7 sm:py-24 lg:px-10">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
-          <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-lg bg-slate-800 md:max-w-none">
+      <section aria-labelledby="creator-title" className="bg-white px-4 pb-16 sm:px-7 sm:pb-24 lg:px-10">
+        <div className="mx-auto grid max-w-5xl items-center gap-7 rounded-xl bg-[#07152e] p-5 text-white sm:p-8 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-10 lg:p-10">
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-[15rem] overflow-hidden rounded-lg bg-slate-800">
             <Image
               src="/creator_Niel%20Adrian.jpg"
               alt="Niel Adrian Garig, creator of StockFlow"
               fill
-              sizes="(max-width: 768px) 384px, 40vw"
+              sizes="240px"
               className="object-cover object-[center_35%]"
             />
           </div>
 
           <div>
             <p className="text-sm text-slate-400">The person behind StockFlow</p>
-            <h2 id="creator-title" className="font-display mt-2 text-[2.25rem] font-semibold leading-[1.05] tracking-[-0.015em] sm:text-5xl">
+            <h2 id="creator-title" className="font-display mt-1.5 text-[1.85rem] font-semibold leading-[1.05] tracking-[-0.015em] sm:text-[2.35rem]">
               Niel Adrian Garig
             </h2>
-            <p className="mt-2 text-[0.95rem] text-slate-300">
+            <p className="mt-1.5 text-[0.95rem] text-slate-300">
               Computer Science student, BISU Bilar Campus
             </p>
-            <div className="mt-8 max-w-[62ch] space-y-4 text-base leading-7 text-slate-300">
+            <div className="mt-5 max-w-[62ch] space-y-3 text-[0.95rem] leading-7 text-slate-300">
               <p>
                 I’m taking a Bachelor of Science in Computer Science at Bohol
                 Island State University, Bilar Campus. I enjoy building useful
@@ -377,12 +378,21 @@ export default async function Home({
             >
               {CONTACT_EMAIL}
             </a>
-            <div className="mt-8">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a
                 href={registrationHref}
                 className="inline-flex min-h-12 items-center justify-center rounded-lg bg-[#07152e] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#13274a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               >
                 Email to register your shop
+              </a>
+              <a
+                href={PORTFOLIO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center justify-center rounded-lg border border-[#b9c4d2] bg-white px-5 py-3 text-sm font-semibold text-[#07152e] transition-colors hover:border-[#07152e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              >
+                View my portfolio
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </div>
           </div>
