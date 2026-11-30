@@ -14,6 +14,20 @@ import { LoginForm } from "./login/login-form";
 const CONTACT_EMAIL = "adrianniel.garig@gmail.com";
 const PORTFOLIO_URL = "https://nieladrian.vercel.app/";
 
+/** Shops currently using StockFlow, shown below the hero. */
+const CURRENT_SHOPS = [
+  {
+    name: "Ato ni Bai Motorcycle Parts & Accessories",
+    description: "Motorcycle parts and repair, Poblacion Norte, Carmen, Bohol",
+    facebookUrl: "https://www.facebook.com/profile.php?id=61596118499906",
+  },
+  {
+    name: "ABAY Refrigeration & Airconditioning Services",
+    description: "Refrigeration and aircon service, Poblacion Norte, Carmen, Bohol",
+    facebookUrl: "https://www.facebook.com/profile.php?id=61595530408696",
+  },
+];
+
 export const metadata = {
   title: { absolute: "StockFlow — Inventory and sales management" },
 };
@@ -249,6 +263,40 @@ export default async function Home({
           </div>
         </section>
       </div>
+
+      <section aria-labelledby="in-use-title" className="border-b border-[#d5dbe3] bg-white px-4 py-6 sm:px-7 lg:px-10">
+        <div className="mx-auto grid max-w-7xl gap-3">
+          <h2 id="in-use-title" className="text-sm font-medium text-slate-500">
+            Shops running on StockFlow today
+          </h2>
+          <ul className="grid gap-3 md:grid-cols-2">
+            {CURRENT_SHOPS.map((shop) => (
+              <li key={shop.facebookUrl} className="flex flex-col gap-3 rounded-lg border border-[#e4e9ef] p-4 min-[480px]:flex-row min-[480px]:items-center min-[480px]:justify-between">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#eef1f4] text-[#07152e]">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+                      <path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10h18M9 20v-6h6v6" />
+                    </svg>
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-semibold leading-6 text-[#07152e]">{shop.name}</h3>
+                    <p className="text-sm leading-5 text-slate-500">{shop.description}</p>
+                  </div>
+                </div>
+                <a
+                  href={shop.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-10 w-fit shrink-0 items-center justify-center rounded-lg border border-[#b9c4d2] px-3.5 py-2 text-sm font-semibold text-[#07152e] transition-colors hover:border-[#07152e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                >
+                  Facebook page
+                  <span className="sr-only"> for {shop.name} (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       <section id="features" aria-labelledby="features-title" className="scroll-mt-24 bg-[#eef1f4] px-4 py-16 sm:px-7 sm:py-24 lg:px-10">
         <div className="mx-auto max-w-7xl">
