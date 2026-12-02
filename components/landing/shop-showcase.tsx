@@ -1,6 +1,6 @@
 /**
- * The shops currently running on StockFlow, shown below the hero. The first
- * shop in the list is pinned. Only public details from each shop's own
+ * The shops currently running on StockFlow, shown below the hero. Every shop
+ * is pinned, in list order. Only public details from each shop's own
  * Facebook page are shown: no phone numbers or photos.
  */
 
@@ -64,8 +64,8 @@ export function ShopShowcase() {
         </div>
 
         <ul className="grid gap-4 sm:grid-cols-2">
-          {SHOPS.map((shop, index) => (
-            <ShopCard key={shop.facebookUrl} shop={shop} pinned={index === 0} />
+          {SHOPS.map((shop) => (
+            <ShopCard key={shop.facebookUrl} shop={shop} />
           ))}
         </ul>
       </div>
@@ -73,21 +73,19 @@ export function ShopShowcase() {
   );
 }
 
-function ShopCard({ shop, pinned }: { shop: Shop; pinned: boolean }) {
+function ShopCard({ shop }: { shop: Shop }) {
   const style = TRADE_STYLE[shop.trade];
 
   return (
-    <li className={`flex flex-col overflow-hidden rounded-xl border bg-white ${pinned ? "border-blue-300 shadow-[0_10px_30px_rgba(37,99,235,0.10)]" : "border-[#d5dbe3]"}`}>
+    <li className="flex flex-col overflow-hidden rounded-xl border border-blue-300 bg-white shadow-[0_10px_30px_rgba(37,99,235,0.10)]">
       <div className={`flex items-start justify-between gap-3 px-5 pb-4 pt-5 ${style.band}`}>
         <span aria-hidden="true" className={`grid h-12 w-12 place-items-center rounded-xl ${style.tile}`}>
           <TradeIcon trade={shop.trade} />
         </span>
-        {pinned ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#07152e] px-2.5 py-1 text-xs font-semibold text-white">
-            <PinIcon />
-            Pinned
-          </span>
-        ) : null}
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#07152e] px-2.5 py-1 text-xs font-semibold text-white">
+          <PinIcon />
+          Pinned
+        </span>
       </div>
 
       <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
@@ -112,11 +110,7 @@ function ShopCard({ shop, pinned }: { shop: Shop; pinned: boolean }) {
             href={shop.facebookUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
-              pinned
-                ? "bg-[#07152e] text-white hover:bg-[#13274a]"
-                : "border border-[#b9c4d2] text-[#07152e] hover:border-[#07152e]"
-            }`}
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 bg-[#07152e] text-white hover:bg-[#13274a]"
           >
             Visit their Facebook page
             <ExternalIcon />
