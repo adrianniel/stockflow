@@ -17,14 +17,14 @@ const PORTFOLIO_URL = "https://nieladrian.vercel.app/";
 /** Shops currently using StockFlow, shown below the hero. */
 const CURRENT_SHOPS = [
   {
-    name: "Ato ni Bai Motorcycle Parts & Accessories",
-    description: "Motorcycle parts and repair, Poblacion Norte, Carmen, Bohol",
-    facebookUrl: "https://www.facebook.com/profile.php?id=61596118499906",
-  },
-  {
     name: "ABAY Refrigeration & Airconditioning Services",
     description: "Refrigeration and aircon service, Poblacion Norte, Carmen, Bohol",
     facebookUrl: "https://www.facebook.com/profile.php?id=61595530408696",
+  },
+  {
+    name: "Ato ni Bai Motorcycle Parts & Accessories",
+    description: "Motorcycle parts and repair, Poblacion Norte, Carmen, Bohol",
+    facebookUrl: "https://www.facebook.com/profile.php?id=61596118499906",
   },
 ];
 
